@@ -5,6 +5,7 @@ import time
 
 import config
 import prompts
+from textfix import clean_math, count_words, trim_to_words
 
 # zyBooks lessons are usually 3,000-15,000 characters. Anything past this is cut off
 # (with a note to the user) so one huge page can't blow up the request.
@@ -112,12 +113,31 @@ def ask_model(prompt, system=None):
 
 
 def summarize(record, word_count):
-    """One API call per lesson. record is {"section", "title", "content"}.
-    Returns (summary_text, was_truncated)."""
+    """record is {"section", "title", "content"}. Returns (summary_text, was_truncated).
+
+    The summary is never over word_count words. Models can't count exactly, so:
+    far too short -> ask once for more; too long -> ask up to twice to shorten;
+    still too long -> cut at the last full sentence that fits.
+    """
     content, truncated = fit_content(record["content"])
-    prompt = prompts.fill(prompts.SUMMARY_PROMPT, word_count=word_count,
+    low = max(word_count * 9 // 10, 1) # Aim for 90-100% of the limit
+    prompt = prompts.fill(prompts.SUMMARY_PROMPT, word_count=word_count, low=low,
                           section=record["section"], title=record["title"], content=content)
-    return ask_model(prompt), truncated
+    text = clean_math(ask_model(prompt))
+
+    if count_words(text) < low:
+        retry = clean_math(ask_model(prompt + prompts.fill(prompts.EXPAND_NOTE, count=count_words(text),
+                                                           low=low, word_count=word_count)))
+        if count_words(retry) > count_words(text):
+            text = retry
+
+    for _ in range(2):
+        if count_words(text) <= word_count:
+            break
+        text = clean_math(ask_model(prompts.fill(prompts.SHORTEN_PROMPT, count=count_words(text),
+                                                 low=low, word_count=word_count, summary=text)))
+
+    return trim_to_words(text, word_count), truncated
 
 
 def answer(question, records, scope):
@@ -132,4 +152,4 @@ def answer(question, records, scope):
         parts.append(f'<reading section="{record["section"]}" title="{record["title"]}">\n{content}\n</reading>')
     # question is filled before readings so text inside a reading can't be mistaken for a placeholder
     prompt = prompts.fill(prompts.QA_PROMPT, question=question, scope=scope, readings="\n\n".join(parts) or "(no readings cached for this)")
-    return ask_model(prompt, system=prompts.QA_SYSTEM), truncated
+    return clean_math(ask_model(prompt, system=prompts.QA_SYSTEM)), truncated

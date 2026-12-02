@@ -12,6 +12,7 @@ from rich.table import Table
 import canvas_client
 import config
 import storage
+import textfix
 
 console = Console()
 
@@ -296,7 +297,7 @@ class StudyShell(cmd.Cmd):
                     continue
             self.store.update_lesson(course, section, summary=summary, summarized=True, summary_words=words)
             note = " [yellow](reading was very long and got truncated)[/yellow]" if truncated else ""
-            console.print(f"  [green]✓[/green] {section} summarized ({len(summary.split())} words){note}")
+            console.print(f"  [green]✓[/green] {section} summarized ({textfix.count_words(summary)} words){note}")
         if len(todo) == 1 and self.store.lesson(course, todo[0]).get("summarized"):
             console.print()
             self.do_show(todo[0])
@@ -316,7 +317,7 @@ class StudyShell(cmd.Cmd):
         console.print(f"[dim]{escape(lesson.get('title') or section)} · {lesson['summary_words']}-word summary"
                       f"{' · completed' if lesson.get('completed') else ''}[/dim]")
         console.print()
-        console.print(Markdown(lesson["summary"]))
+        console.print(Markdown(textfix.clean_math(lesson["summary"]))) # Also cleans summaries saved before this fix
 
     complete_summarize = complete_show = complete_sections
 
@@ -336,6 +337,7 @@ class StudyShell(cmd.Cmd):
             info = self.store.week_info(self.store.course, self.store.week)
             sections = info["sections"] if info else []
             question, scope = arg, f"{self.store.course} week {self.store.week}"
+        question = textfix.clean_question(question) # The AI doesn't need the "?"
         if not question:
             error("Type a question, e.g. `ask what makes a sort algorithm fast?`")
             return

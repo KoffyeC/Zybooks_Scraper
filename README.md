@@ -82,12 +82,17 @@ Next time, open a terminal in the same folder and run:
 | `ask [section] <question>` | Ask a question about the readings |
 | `status` | Show finished and remaining sections |
 | `done <section>` / `undo <section>` | Mark a section finished or not |
-| `words [n]` | Set summary length (50–1000 words) |
+| `words [n]` | Set summary length (50–1000 words). Summaries are never longer than this |
 | `refresh [section\|all]` | Re-download lesson text |
 | `save` | Save progress (a `*` in the prompt means unsaved changes) |
 | `quit` | Exit (asks to save if needed) |
 
 ## Good to know
+
+- You can type commands straight from the terminal too, like `python main.py status`.
+  For questions, leave out the `?` or put the whole command in quotes:
+  `python main.py "ask what is a linked list?"`. (On Mac/Linux, a bare `?` confuses the terminal itself, before the app even starts.
+  Inside the app, `?` is fine.)
 
 - The app only knows two courses (Coding III and Software Engineering), and you need to be enrolled in them on zyBooks.
   The course links are in `zybooks.py`.
