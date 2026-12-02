@@ -65,6 +65,9 @@ def canvas_get(endpoint, params=None):
 
         if not response.ok:
             print(f"Error: Canvas request failed with status {response.status_code} for {url}")
+            if response.status_code in (403, 404) or response.status_code >= 500:
+                print("Check your Canvas web address and token: type `setup` to fix them. "
+                      "Use your school's Canvas address, e.g. https://yourschool.instructure.com")
             return None
 
         results.extend(response.json())

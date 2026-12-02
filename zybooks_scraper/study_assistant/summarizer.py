@@ -53,6 +53,8 @@ def _ask_gemini(prompt, system=None):
                 continue
             if isinstance(e, errors.ClientError) and e.code != 429:
                 # Bad key, unknown model... not worth retrying
+                if "api key" in (e.message or "").lower() or e.code in (401, 403):
+                    raise SummarizerError("Gemini rejected your API key. Type `setup` to enter it again.") from e
                 raise SummarizerError(f"Gemini rejected the request ({e.code}): {e.message}") from e
             raise SummarizerError(f"Gemini error ({e.code}): {e.message} Try again in a moment.") from e
     text = (response.text or "").strip()
