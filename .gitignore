@@ -1,8 +1,23 @@
+# Secrets: each person's own logins and keys. Never upload these.
 .env
 .env.*
-__pycache__/
-*.pyc
+!.env.example
+
+# Personal data the app creates (progress, cached lessons, saved zyBooks login)
+data/
+
+# Python virtual environments and caches
 .venv/
 venv/
+bin/
+include/
+lib/
+pyvenv.cfg
+CACHEDIR.TAG
+__pycache__/
+*.pyc
+
+# Editor / OS files
 .idea/
+*.iml
 .DS_Store

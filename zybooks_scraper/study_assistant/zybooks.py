@@ -98,7 +98,7 @@ class ZyBooksSession:
 
         if email_box.is_visible():
             if not config.ZYBOOKS_EMAIL or not config.ZYBOOKS_PASSWORD:
-                raise ZyBooksError("ZYBOOKS_EMAIL and ZYBOOKS_PASSWORD must be set in study_assistant/.env")
+                raise ZyBooksError("Your zyBooks email and password are not set. Type `setup` to enter them.")
 
             # Locate the email type
             email_box.fill(config.ZYBOOKS_EMAIL)

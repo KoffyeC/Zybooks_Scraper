@@ -12,6 +12,17 @@ from pathlib import Path
 from dotenv import load_dotenv
 load_dotenv(Path(__file__).resolve().parent / "study_assistant" / ".env")
 
+# Anything not in .env is typed in here (secret ones stay hidden) and only kept until the script ends.
+from getpass import getpass
+for _name, _question, _hidden in [
+    ("CANVAS_BASE_URL", "Canvas web address (e.g. https://yourschool.instructure.com)", False),
+    ("CANVAS_TOKEN", "Canvas access token", True),
+    ("ZYBOOKS_EMAIL", "zyBooks email", False),
+    ("ZYBOOKS_PASSWORD", "zyBooks password", True),
+]:
+    if not os.getenv(_name):
+        os.environ[_name] = (getpass if _hidden else input)(f"{_question}: ").strip()
+
 
 # Claude (Opus 5.5): fill in the zyBooks sign-in form with ZYBOOKS_EMAIL / ZYBOOKS_PASSWORD from .env.
 # Returns False (after printing an error) if they aren't set.
@@ -19,7 +30,7 @@ def fill_zybooks_login(page):
     email = os.getenv("ZYBOOKS_EMAIL")
     password = os.getenv("ZYBOOKS_PASSWORD")
     if not email or not password:
-        print("Error: ZYBOOKS_EMAIL and ZYBOOKS_PASSWORD must be set in study_assistant/.env")
+        print("Error: ZYBOOKS_EMAIL and ZYBOOKS_PASSWORD must be set (type them when asked, or put them in study_assistant/.env)")
         return False
 
     # Locate the email type

@@ -1,6 +1,6 @@
 # AI calls: lesson summaries and Q&A. The AI only summarizes and answers questions;
 # it never picks the course, week, or sections.
-# AI_PROVIDER in .env picks the service: "gemini" (google-genai SDK) or "anthropic" (Anthropic SDK).
+# AI_PROVIDER (chosen in `setup`) picks the service: "gemini" (google-genai SDK) or "anthropic" (Anthropic SDK).
 import time
 
 import config
@@ -30,7 +30,7 @@ def _ask_gemini(prompt, system=None):
     from google.genai import errors, types
 
     if not config.GEMINI_API_KEY:
-        raise SummarizerError("GEMINI_API_KEY is not set in study_assistant/.env")
+        raise SummarizerError("Your Gemini API key is not set. Type `setup` to enter it.")
     client = genai.Client(api_key=config.GEMINI_API_KEY)
     for attempt in range(len(RETRY_DELAYS) + 1):
         try:
@@ -66,7 +66,7 @@ def _ask_anthropic(prompt, system=None):
     import anthropic
 
     if not config.ANTHROPIC_API_KEY:
-        raise SummarizerError("ANTHROPIC_API_KEY is not set in study_assistant/.env")
+        raise SummarizerError("Your Anthropic API key is not set. Type `setup` to enter it.")
     client = anthropic.Anthropic(api_key=config.ANTHROPIC_API_KEY)
     kwargs = {"system": system} if system else {}
     try:
@@ -81,9 +81,9 @@ def _ask_anthropic(prompt, system=None):
             **kwargs,
         )
     except anthropic.AuthenticationError as e:
-        raise SummarizerError("Anthropic rejected ANTHROPIC_API_KEY. Check it in study_assistant/.env") from e
+        raise SummarizerError("Anthropic rejected your API key. Type `setup` to enter it again.") from e
     except anthropic.NotFoundError as e:
-        raise SummarizerError(f"Unknown model '{config.MODEL}'. Check MODEL in study_assistant/.env") from e
+        raise SummarizerError(f"Unknown model '{config.MODEL}'. Check MODEL in your .env file") from e
     except anthropic.RateLimitError as e:
         raise SummarizerError("Rate limited by Anthropic. Wait a minute and try again.") from e
     except anthropic.APIStatusError as e:

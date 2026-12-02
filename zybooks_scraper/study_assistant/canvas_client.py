@@ -36,11 +36,11 @@ def canvas_get(endpoint, params=None):
     token = os.getenv("CANVAS_TOKEN")
 
     if not base_url:
-        print("Error: CANVAS_BASE_URL is not set. Add it to study_assistant/.env, for example CANVAS_BASE_URL=https://yourschool.instructure.com")
+        print("Error: your Canvas web address is not set. Type `setup` to enter it (e.g. https://yourschool.instructure.com).")
         return None
 
     if not token:
-        print("Error: CANVAS_TOKEN is not set. Make one in Canvas under Account > Settings > New Access Token, then add it to study_assistant/.env.")
+        print("Error: your Canvas token is not set. Make one in Canvas under Account > Settings > New Access Token, then type `setup` to enter it.")
         return None
 
     headers = {"Authorization": f"Bearer {token}"}
@@ -60,7 +60,7 @@ def canvas_get(endpoint, params=None):
             return None
 
         if response.status_code == 401:
-            print("Error: Canvas rejected your token (401). Check that CANVAS_TOKEN is correct and not expired.")
+            print("Error: Canvas rejected your token (401). Type `setup` to enter a new token.")
             return None
 
         if not response.ok:

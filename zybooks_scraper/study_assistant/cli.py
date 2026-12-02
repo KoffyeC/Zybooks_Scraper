@@ -10,12 +10,13 @@ from rich.markup import escape
 from rich.table import Table
 
 import canvas_client
+import config
 import storage
 
 console = Console()
 
 COMMAND_ORDER = ["help", "course", "week", "find", "extract", "summarize", "show", "status",
-                 "done", "undo", "words", "ask", "refresh", "save", "clear", "quit"]
+                 "done", "undo", "words", "ask", "refresh", "setup", "save", "clear", "quit"]
 
 WORD_PRESETS = [100, 200, 300, 400]
 WORD_MIN, WORD_MAX = 50, 1000
@@ -437,6 +438,13 @@ class StudyShell(cmd.Cmd):
     def do_clear(self, arg):
         """clear  Clear the screen."""
         os.system("cls" if os.name == "nt" else "clear")
+
+    def do_setup(self, arg):
+        """setup  Enter or change your Canvas, zyBooks, and AI logins/keys (typed in, never stored in the code)."""
+        try:
+            config.run_setup()
+        except (KeyboardInterrupt, EOFError):
+            console.print("\n[dim]Setup cancelled.[/dim]")
 
     def do_save(self, arg):
         """save  Save your settings and progress."""
